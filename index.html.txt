@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Free Shopify SEO Audit — See How Much Traffic You’re Losing</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 20px;
+      background: #fafafa;
+      color: #333;
+      line-height: 1.6;
+    }
+    h1 {
+      color: #d04a02;
+      text-align: center;
+    }
+    input, button {
+      padding: 12px;
+      font-size: 16px;
+      border-radius: 6px;
+      border: 1px solid #ddd;
+    }
+    #urlInput {
+      width: 70%;
+    }
+    button {
+      background: #d04a02;
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover {
+      background: #a53a02;
+    }
+    .result {
+      margin: 15px 0;
+      padding: 15px;
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .fail {
+      border-left: 5px solid #e74c3c;
+    }
+    .pass {
+      border-left: 5px solid #27ae60;
+    }
+    .cta {
+      margin-top: 10px;
+      padding: 10px;
+      background: #f8f9fa;
+      border-radius: 6px;
+    }
+    .cta a {
+      color: #d04a02;
+      font-weight: bold;
+      text-decoration: none;
+    }
+    .final-offer {
+      background: #fff8e6;
+      border: 2px dashed #ffc107;
+      padding: 25px;
+      margin-top: 30px;
+      border-radius: 10px;
+      text-align: center;
+    }
+    .final-offer h3 {
+      color: #d04a02;
+      margin-top: 0;
+    }
+    .btn {
+      display: inline-block;
+      background: #d04a02;
+      color: white;
+      padding: 14px 32px;
+      text-decoration: none;
+      border-radius: 6px;
+      font-weight: bold;
+      margin-top: 15px;
+    }
+    .btn:hover {
+      background: #a53a02;
+    }
+    .social-proof {
+      font-style: italic;
+      color: #555;
+      margin-top: 20px;
+      font-size: 0.95em;
+    }
+    .loading {
+      text-align: center;
+      font-weight: bold;
+      color: #d04a02;
+    }
+  </style>
+</head>
+<body>
+  <h1>🔍 Free Shopify SEO Health Check</h1>
+  <p style="text-align: center;">See how much free traffic you’re losing — in 30 seconds.</p>
+
+  <div style="text-align: center; margin: 30px 0;">
+    <input type="url" id="urlInput" placeholder="Enter your Shopify store URL (e.g., https://yourstore.com)" />
+    <button onclick="analyzeShopifyStore()">Check My SEO →</button>
+  </div>
+
+  <div id="results"></div>
+
+  <script src="seo-checker.js"></script>
+</body>
+</html>

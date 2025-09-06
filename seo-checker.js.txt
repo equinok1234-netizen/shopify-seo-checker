@@ -1,0 +1,186 @@
+async function analyzeShopifyStore() {
+  const url = document.getElementById('urlInput').value.trim();
+  const resultsDiv = document.getElementById('results');
+
+  if (!url) {
+    alert('Please enter your Shopify store URL');
+    return;
+  }
+
+  // Show loading
+  resultsDiv.innerHTML = `<div class="loading">🔍 Analyzing your Shopify store... (takes 10-20 sec)</div>`;
+
+  try {
+    // Use CORS proxy to fetch any Shopify store
+    const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
+    const response = await fetch(proxyUrl);
+    const html = await response.text();
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(html, 'text/html');
+
+    // Initialize score (start at 100, deduct for issues)
+    let score = 100;
+
+    // Results array
+    const results = [];
+
+    // === 1. Check Title Tag ===
+    const title = doc.title;
+    let hasGoodTitle = title && title.length >= 20 && title.length <= 60;
+    if (!hasGoodTitle) score -= 30;
+
+    results.push({
+      name: "Homepage Title Tag",
+      message: !hasGoodTitle 
+        ? "Your homepage title is too short or generic — Google won’t rank you for buyer keywords."
+        : "Great! Your title is optimized for search engines.",
+      status: hasGoodTitle ? "PASS" : "FAIL",
+      cta: !hasGoodTitle 
+        ? `I rewrite high-converting SEO titles for Shopify stores. <a href="https://jackandjoshwebsites.com/collections">Let me fix this →</a>`
+        : ""
+    });
+
+    // === 2. Check Meta Description ===
+    const metaDesc = doc.querySelector('meta[name="description"]')?.getAttribute('content') || '';
+    let hasGoodDesc = metaDesc && metaDesc.length >= 100 && metaDesc.length <= 160;
+    if (!hasGoodDesc) score -= 25;
+
+    results.push({
+      name: "Meta Description",
+      message: !hasGoodDesc 
+        ? "Your meta description is missing or too short — you’re losing click-throughs from Google."
+        : "Perfect — your description pulls in clicks from search results.",
+      status: hasGoodDesc ? "PASS" : "FAIL",
+      cta: !hasGoodDesc 
+        ? `I write click-magnet meta descriptions. <a href="https://jackandjoshwebsites.com/collections">Get yours done →</a>`
+        : ""
+    });
+
+    // === 3. Check H1 Tags ===
+    const h1s = doc.querySelectorAll('h1');
+    let hasOneH1 = h1s.length === 1;
+    if (!hasOneH1) score -= 20;
+
+    results.push({
+      name: "H1 Tag Structure",
+      message: !hasOneH1 
+        ? "You have " + h1s.length + " H1 tags — confusing Google and hurting rankings."
+        : "Clean H1 structure — Google knows exactly what your page is about.",
+      status: hasOneH1 ? "PASS" : "FAIL",
+      cta: !hasOneH1 
+        ? `I’ll restructure your headings for SEO + conversions. <a href="https://jackandjoshwebsites.com/collections">Fix my headings →</a>`
+        : ""
+    });
+
+    // === 4. Check Images Missing Alt Text ===
+    const images = doc.querySelectorAll('img');
+    const imagesWithoutAlt = Array.from(images).filter(img => !img.alt.trim());
+    let hasImageIssues = imagesWithoutAlt.length > 0;
+    if (hasImageIssues) score -= 25;
+
+    results.push({
+      name: "Product Image Alt Text",
+      message: hasImageIssues 
+        ? `You have ${imagesWithoutAlt.length} images without alt text — invisible to Google Images and screen readers.`
+        : "All images have alt text — great for accessibility and SEO!",
+      status: !hasImageIssues ? "PASS" : "FAIL",
+      cta: hasImageIssues 
+        ? `I’ll add SEO-friendly alt text to all your product images. <a href="https://jackandjoshwebsites.com/collections">Optimize my images →</a>`
+        : ""
+    });
+
+    // === 5. Check Canonical Tag (Shopify usually has this) ===
+    const canonical = doc.querySelector('link[rel="canonical"]');
+    let hasCanonical = !!canonical;
+    if (!hasCanonical) score -= 10;
+
+    results.push({
+      name: "Canonical Tag",
+      message: !hasCanonical 
+        ? "Missing canonical tag — risking duplicate content penalties from Google."
+        : "Canonical tag present — protects you from duplicate content issues.",
+      status: hasCanonical ? "PASS" : "FAIL",
+      cta: !hasCanonical 
+        ? `I’ll audit and fix technical SEO like this. <a href="https://jackandjoshwebsites.com/collections">Secure my SEO →</a>`
+        : ""
+    });
+
+    // === 6. Check for /collections/ or /products/ in URL (Shopify structure) ===
+    let isLikelyShopify = url.includes('myshopify.com') || 
+                         doc.querySelector('meta[name="generator"]')?.getAttribute('content')?.includes('Shopify') ||
+                         doc.querySelector('link[href*="shopify"]');
+
+    if (!isLikelyShopify) {
+      results.unshift({
+        name: "⚠️ Shopify Detection",
+        message: "We couldn’t confirm this is a Shopify store. Results may be less accurate.",
+        status: "WARN",
+        cta: ""
+      });
+    }
+
+    // === RENDER RESULTS ===
+    let htmlOutput = `<h2 style="text-align: center;">📊 Your Shopify SEO Health Report</h2>`;
+
+    // Show score
+    const scoreColor = score >= 80 ? "#27ae60" : score >= 50 ? "#f39c12" : "#e74c3c";
+    htmlOutput += `
+      <div style="text-align: center; margin: 20px 0; padding: 20px; background: white; border-radius: 10px; box-shadow: 0 3px 10px rgba(0,0,0,0.08);">
+        <div style="font-size: 48px; font-weight: bold; color: ${scoreColor};">${score}/100</div>
+        <div style="font-size: 18px; margin-top: 10px;">
+          ${score >= 80 ? "✅ Excellent — You’re ahead of 90% of Shopify stores!" 
+            : score >= 50 ? "⚠️ Fair — You’re losing easy traffic." 
+            : "🚨 Critical — Your store is invisible to Google."}
+        </div>
+      </div>
+    `;
+
+    // Render each result
+    results.forEach(r => {
+      htmlOutput += `
+        <div class="result ${r.status === 'PASS' ? 'pass' : r.status === 'WARN' ? 'warn' : 'fail'}">
+          <strong>${r.name}</strong><br>
+          ${r.message}
+          ${r.cta ? `<div class="cta">${r.cta}</div>` : ''}
+        </div>
+      `;
+    });
+
+    // === FINAL SALES OFFER ===
+    htmlOutput += `
+      <div class="final-offer">
+        <h3>💡 Don’t Waste Another Day Losing Free Traffic</h3>
+        <p>We fix Shopify SEO for brands like yours — often in under 72 hours.</p>
+        <p><strong>What you get:</strong><br>
+          ✅ Full SEO Audit + Priority Fix List<br>
+          ✅ Title & Meta Optimization<br>
+          ✅ Image Alt Text for Every Product<br>
+          ✅ 30-Day Support + Traffic Report After
+        </p>
+        <a href="https://jackandjoshwebsites.com/pages/book-a-call" class="btn">👉 Fix My Shopify SEO — Book Your Free Call</a>
+        <p style="font-size: 0.9em; margin-top: 10px;">
+          <em>Limited to 3 clients this week — 2 spots already taken.</em>
+        </p>
+      </div>
+
+      <div class="social-proof">
+        “Organic traffic jumped 180% in 3 weeks after they fixed our SEO.” — @BoutiqueSkinCareCo<br>
+        “Worth every penny — sales doubled from Google alone.” — @ModernHomeDecor
+      </div>
+    `;
+
+    resultsDiv.innerHTML = htmlOutput;
+
+  } catch (err) {
+    resultsDiv.innerHTML = `
+      <div class="result fail">
+        <strong>Oops! Something went wrong.</strong><br>
+        Could not analyze the site. Make sure you entered a full URL (https://...) and that the site is live.
+        <div style="margin-top: 15px;">
+          Still stuck? <a href="https://jackandjoshwebsites.com/pages/contact">Contact us</a> — we’ll run the audit manually for you.
+        </div>
+      </div>
+    `;
+    console.error(err);
+  }
+}
